@@ -2,199 +2,956 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Miraç | معراج</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <style>
-/* --- المتغيرات --- */
+/* --- المتغيرات والألوان --- */
 :root {
-  --primary: #c9a96e;
-  --primary-grad: linear-gradient(135deg, #d4b57a, #b89558);
-  --pal-red: #ce1126;
-  --pal-green: #007a3d;
-  --pal-black: #111;
-  --bg-body: #faf9f6;
-  --bg-card: #ffffff;
-  --text-main: #2c3e50;
-  --text-muted: #7f8c8d;
-  --border: #eaeaea;
-  --shadow: 0 10px 30px rgba(0,0,0,0.06);
-  --hero-bg-url: url('https://images.unsplash.com/photo-1542186054-4d5d8e60829b?q=80&w=1920&auto=format&fit=crop');
-}
-body.dark-mode { --bg-body: #121212; --bg-card: #1e1e1e; --text-main: #f5f5f5; --text-muted: #a0a0a0; --border: #333; --shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  --berry: #6e1435;
+  --berry-mid: #8f2249;
+  --berry-grad: linear-gradient(135deg, #7d183d, #560d28);
+  --gold: #e5be52;
+  --gold-dark: #b98f2f;
+  --gold-grad: linear-gradient(135deg, #f0cc68, #c79a34);
+  --accent-green: #12804a;
 
+  /* خلفية الوضع النهاري: توتي متدرج مع ذهبي */
+  --page-bg: linear-gradient(155deg, #5d102c 0%, #861f45 48%, #c69844 100%);
+  --bg-card: rgba(255, 252, 253, 0.96);
+  --bg-soft: #f7eef1;
+  --header-bg: rgba(255, 251, 252, 0.96);
+  --text-main: #2a101b;
+  --text-muted: #705560;
+  --text-on-bg: #ffffff;
+  --text-on-bg-muted: rgba(255, 245, 248, 0.86);
+  --border: #ead7de;
+  --shadow: 0 10px 26px rgba(45, 8, 22, 0.22);
+
+  /* === ضع رابط صورتك الخاصة للغلاف هنا === */
+  --hero-bg-url: url('https://github.com/kareem203st-gif/images/raw/main/WhatsApp%20Image%202026-12-03%20at%209.45.51%20PM.jpeg?raw=true');
+}
+
+/* الوضع الليلي: أسود غامق مع إضاءة خفيفة */
+body.dark-mode {
+  --page-bg: radial-gradient(circle at top right, #261018 0%, #0d0d11 45%, #070709 100%);
+  --bg-card: #15151a;
+  --bg-soft: #1f1f27;
+  --header-bg: rgba(16, 16, 21, 0.96);
+  --text-main: #f4eff1;
+  --text-muted: #a4999e;
+  --text-on-bg: #ffffff;
+  --text-on-bg-muted: #c2b8bd;
+  --border: #2a2a34;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+html { scroll-behavior: smooth; }
 * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
-body { font-family: 'Cairo', sans-serif; background-color: var(--bg-body); color: var(--text-main); overflow-x: hidden; width: 100%; max-width: 100vw; transition: background-color 0.3s, color 0.3s; }
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--page-bg);
+  min-height: 100vh;
+  color: var(--text-main);
+  overflow-x: hidden;
+  width: 100%;
+  transition: background 0.35s, color 0.3s;
+}
 a { text-decoration: none; color: inherit; }
 img { max-width: 100%; display: block; }
+button { font-family: inherit; }
 
-/* --- الإعلانات --- */
-.ad-banner { background: linear-gradient(90deg, var(--pal-red), var(--pal-black), var(--pal-green), var(--pal-black), var(--pal-red)); background-size: 300% 100%; animation: bgMove 8s linear infinite; color: #fff; overflow: hidden; white-space: nowrap; padding: 10px 0; font-weight: 700; font-size: 14px; }
-.marquee-content { display: inline-block; padding-left: 100%; animation: marquee 18s linear infinite; }
-.marquee-content span { margin: 0 20px; }
-@keyframes marquee { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
-@keyframes bgMove { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+/* --- شريط الإعلانات العلوي --- */
+.ad-banner {
+  background: linear-gradient(90deg, #4b0c23, #78193b, #4b0c23);
+  border-bottom: 1.5px solid var(--gold);
+  color: #fff;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 8px 0;
+  font-weight: 700;
+  font-size: 12.5px;
+  direction: ltr;
+}
+body.dark-mode .ad-banner {
+  background: #0c0c10;
+  border-bottom-color: rgba(229, 190, 82, 0.45);
+}
+.marquee-track {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  animation: marqueeScroll 24s linear infinite;
+}
+.ad-banner:hover .marquee-track { animation-play-state: paused; }
+.marquee-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 32px;
+  padding-right: 32px;
+}
+.marquee-sep { color: var(--gold); font-size: 10px; }
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
 
 /* --- الهيدر --- */
-header { background: var(--bg-card); box-shadow: 0 4px 20px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--primary); }
-.nav-container { max-width: 1300px; margin: 0 auto; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; }
-.logo-area { display: flex; align-items: center; gap: 10px; }
-.logo-img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
-.logo-text { font-size: 22px; font-weight: 900; color: var(--text-main); }
-.nav-links { display: flex; gap: 20px; font-weight: 700; font-size: 15px; }
-.nav-links a { transition: 0.3s; }
-.nav-links a:hover { color: var(--primary); }
-.nav-actions { display: flex; align-items: center; gap: 8px; }
-.theme-toggle { background: none; border: 1px solid var(--border); width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; justify-content: center; }
-.lang-sw { display: flex; background: var(--bg-body); border-radius: 20px; padding: 3px; border: 1px solid var(--border); }
-.lang-sw button { border: none; background: transparent; padding: 4px 8px; border-radius: 15px; cursor: pointer; font-weight: 700; color: var(--text-muted); font-size: 11px; }
-.lang-sw button.active { background: var(--primary-grad); color: #fff; }
-.cart-btn { background: var(--primary-grad); color: #fff; padding: 8px 12px; border-radius: 30px; font-weight: 800; cursor: pointer; border: none; display: flex; align-items: center; gap: 5px; font-size: 13px; }
-.cart-badge { background: var(--pal-red); color: #fff; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; }
-.mobile-menu-btn { display: none; background: none; border: none; font-size: 24px; color: var(--text-main); cursor: pointer; }
-.mobile-menu { display: none; flex-direction: column; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 15px; gap: 15px; text-align: center; }
+header {
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 2px solid var(--gold);
+}
+.nav-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.logo-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--gold);
+}
+.logo-text {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--berry);
+  white-space: nowrap;
+}
+body.dark-mode .logo-text { color: var(--gold); }
+
+.nav-links {
+  display: none;
+  gap: 22px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.nav-links a { transition: color 0.2s; white-space: nowrap; }
+.nav-links a:hover { color: var(--gold-dark); }
+body.dark-mode .nav-links a:hover { color: var(--gold); }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* قائمة اللغة الظاهرة بوضوح في الهيدر */
+.lang-dropdown {
+  position: relative;
+}
+.lang-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-soft);
+  border: 1.5px solid var(--gold-dark);
+  color: var(--text-main);
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+.lang-trigger:hover {
+  border-color: var(--berry);
+}
+body.dark-mode .lang-trigger {
+  border-color: rgba(229, 190, 82, 0.55);
+}
+.lang-arrow {
+  font-size: 9px;
+  transition: transform 0.2s;
+}
+.lang-dropdown.open .lang-arrow {
+  transform: rotate(180deg);
+}
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 145px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 1200;
+}
+html[dir="ltr"] .lang-menu {
+  left: auto;
+  right: 0;
+}
+.lang-dropdown.open .lang-menu {
+  display: flex;
+}
+.lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.lang-option:hover {
+  background: var(--bg-soft);
+}
+.lang-option.active {
+  background: var(--berry-grad);
+  color: #fff;
+}
+body.dark-mode .lang-option.active {
+  background: var(--gold-grad);
+  color: #160a0e;
+}
+.lang-code {
+  font-size: 11px;
+  opacity: 0.8;
+  font-weight: 800;
+}
+
+.theme-toggle {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cart-btn {
+  background: var(--gold-grad);
+  color: #1b0b11;
+  padding: 6px 10px;
+  border-radius: 30px;
+  font-weight: 900;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.cart-badge {
+  background: var(--berry);
+  color: #fff;
+  border-radius: 50%;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.mobile-menu-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 18px;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  padding: 14px;
+  gap: 9px;
+  text-align: center;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+}
 .mobile-menu.active { display: flex; }
-.mobile-menu a { font-weight: 700; color: var(--text-main); font-size: 16px; padding: 5px;}
+.mobile-menu a {
+  font-weight: 700;
+  color: var(--text-main);
+  font-size: 15px;
+  padding: 9px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+.mobile-menu a:hover { background: var(--berry); color: #fff; }
 
-/* --- الغلاف --- */
-.hero { position: relative; padding: 80px 15px 100px; text-align: center; overflow: hidden; background: var(--pal-green); }
-.hero-bg { position: absolute; inset: 0; background-image: var(--hero-bg-url); background-size: cover; background-position: center; z-index: 1; opacity: 0.35; }
-.hero-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,122,61,0.8), rgba(0,0,0,0.7)); z-index: 2; }
-.hero-content { position: relative; z-index: 3; color: #fff; max-width: 900px; margin: 0 auto; }
-.hero-content h1 { font-size: clamp(28px, 5vw, 60px); font-weight: 900; margin-bottom: 10px; line-height: 1.3; }
-.hero-content h1 span { color: var(--primary); }
-.hero-content p { font-size: clamp(14px, 2vw, 20px); font-weight: 600; }
-.hero-wave { position: absolute; bottom: -2px; left: 0; width: 100%; line-height: 0; z-index: 4; }
-.hero-wave svg { width: 100%; height: 50px; }
-.hero-wave path { fill: var(--bg-body); }
+/* --- الغلاف (صورة خلفية + زر تألق بتفاصيل منتجاتنا) --- */
+.hero {
+  position: relative;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 75px 18px 85px;
+  text-align: center;
+  overflow: hidden;
+  border-bottom: 2px solid rgba(229, 190, 82, 0.55);
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: var(--hero-bg-url);
+  background-size: cover;
+  background-position: center;
+  z-index: 1;
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 6, 10, 0.42) 0%, rgba(28, 8, 16, 0.65) 100%);
+  z-index: 2;
+}
+.hero-content {
+  position: relative;
+  z-index: 3;
+  color: #fff;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.hero-content h1 {
+  font-size: clamp(27px, 6vw, 54px);
+  font-weight: 900;
+  margin-bottom: 12px;
+  line-height: 1.3;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+.hero-content h1 span { color: var(--gold); }
+.hero-content p {
+  font-size: clamp(14px, 2.2vw, 19px);
+  font-weight: 600;
+  margin-bottom: 26px;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 30px;
+  border-radius: 50px;
+  background: var(--gold-grad);
+  color: #1d0c12;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: 0 8px 24px rgba(229, 190, 82, 0.42);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(229, 190, 82, 0.58);
+}
 
-/* --- الأقسام والمنتجات --- */
-.section { padding: 40px 10px; max-width: 1300px; margin: 0 auto; }
-.sec-title { text-align: center; font-size: 26px; font-weight: 900; margin-bottom: 20px; }
-.sec-title span { color: var(--primary); }
-.filter-menu { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 25px; }
-.filter-btn { padding: 8px 16px; border-radius: 30px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-weight: 700; font-size: 13px; cursor: pointer; }
-.filter-btn.active { background: var(--primary-grad); color: #fff; border-color: transparent; }
-.products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.product-card { background: var(--bg-card); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); display: flex; flex-direction: column; }
-.p-img { position: relative; height: 180px; }
-.p-img img { width: 100%; height: 100%; object-fit: cover; }
-.p-discount { position: absolute; top: 8px; right: -4px; background: var(--pal-red); color: #fff; padding: 4px 10px; border-radius: 4px 0 0 4px; font-weight: 900; font-size: 11px; z-index: 2; }
-html[dir="rtl"] .p-discount { right: auto; left: -4px; border-radius: 0 4px 4px 0; }
-.p-stock { position: absolute; top: 8px; left: 8px; background: var(--pal-black); color: #fff; padding: 4px 8px; border-radius: 12px; font-weight: 700; font-size: 10px; }
-html[dir="rtl"] .p-stock { left: auto; right: 8px; }
-.p-info { padding: 12px; text-align: center; display: flex; flex-direction: column; flex: 1; }
-.p-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
-.p-price { font-size: 16px; font-weight: 900; color: var(--primary); margin-bottom: 10px; }
-.p-price del { font-size: 11px; color: var(--text-muted); margin-left: 4px; }
-.p-btn { width: 100%; padding: 10px; border-radius: 8px; border: none; background: var(--text-main); color: var(--bg-body); font-weight: 800; cursor: pointer; font-size: 13px; margin-top: auto; }
-.p-btn.remind { background: var(--bg-body); color: var(--text-main); border: 1px solid var(--border); }
+/* --- الأقسام وقائمة التصنيفات --- */
+.section {
+  padding: 40px 12px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.sec-title {
+  text-align: center;
+  font-size: clamp(23px, 4vw, 31px);
+  font-weight: 900;
+  margin-bottom: 6px;
+  color: var(--text-on-bg);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+}
+.sec-title span { color: var(--gold); }
+.sec-subtitle {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-on-bg-muted);
+  margin-bottom: 22px;
+}
 
-/* --- باقي الأقسام --- */
-.about-sec { background: var(--bg-card); padding: 50px 15px; text-align: center; border-top: 1px solid var(--border); }
-.about-logo { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 15px; border: 3px solid var(--primary); background: #fff; }
-.about-content h2 { font-size: 26px; font-weight: 900; margin-bottom: 15px; }
-.about-content p { font-size: 14px; color: var(--text-muted); line-height: 1.8; }
-.info-grid { display: grid; grid-template-columns: 1fr; gap: 15px; max-width: 1000px; margin: 0 auto; }
-.info-card { background: var(--bg-card); padding: 25px 15px; border-radius: 12px; text-align: center; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; }
-.contact-icon { width: 50px; height: 50px; margin-bottom: 10px; }
+.filter-menu {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding: 6px 4px 12px;
+  margin-bottom: 22px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.filter-menu::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+  flex: 0 0 auto;
+  padding: 9px 20px;
+  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 10, 15, 0.32);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+body.dark-mode .filter-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.filter-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(229, 190, 82, 0.1);
+}
+.filter-btn.active {
+  background: var(--gold-grad);
+  color: #1a0b10;
+  border-color: transparent;
+  font-weight: 900;
+  box-shadow: 0 4px 18px rgba(229, 190, 82, 0.42);
+}
+
+/* --- شبكة وبطاقات المنتجات --- */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.product-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+}
+
+.p-img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 185px;
+  padding: 8px;
+  background: var(--bg-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.p-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.p-discount {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--berry);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 10.5px;
+  z-index: 2;
+}
+html[dir="ltr"] .p-discount { left: auto; right: 8px; }
+
+.p-stock {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(15, 15, 18, 0.82);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 10px;
+  z-index: 2;
+}
+html[dir="ltr"] .p-stock { right: auto; left: 8px; }
+
+.p-info {
+  padding: 10px 10px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.p-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 36px;
+}
+.p-price {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--berry);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+body.dark-mode .p-price { color: var(--gold); }
+.p-price del {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.p-btn {
+  width: 100%;
+  padding: 9px 8px;
+  border-radius: 9px;
+  border: none;
+  background: var(--berry-grad);
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+  font-size: 12.5px;
+  margin-top: 2px;
+  transition: opacity 0.2s, transform 0.15s;
+}
+body.dark-mode .p-btn {
+  background: var(--gold-grad);
+  color: #160a0e;
+}
+.p-btn:active { transform: scale(0.98); }
+.p-btn.remind {
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+/* --- من نحن والتواصل والدفع --- */
+.about-sec {
+  padding: 45px 14px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.about-card {
+  background: var(--bg-card);
+  border-radius: 18px;
+  padding: 32px 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.about-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  border: 3px solid var(--gold);
+  object-fit: cover;
+}
+.about-card h2 {
+  font-size: 26px;
+  font-weight: 900;
+  margin-bottom: 12px;
+  color: var(--berry);
+}
+body.dark-mode .about-card h2 { color: var(--text-main); }
+.about-card h2 span { color: var(--gold-dark); }
+body.dark-mode .about-card h2 span { color: var(--gold); }
+.about-card p {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  line-height: 1.85;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  max-width: 880px;
+  margin: 18px auto 0;
+}
+.info-card {
+  background: var(--bg-card);
+  padding: 24px 18px;
+  border-radius: 16px;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.contact-icon { width: 46px; height: 46px; margin-bottom: 10px; }
 .info-card h3 { font-size: 18px; margin-bottom: 5px; font-weight: 900; }
-.info-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 15px; font-weight: 600; }
-.info-btn { width: 100%; padding: 12px; border-radius: 8px; color: #fff; font-weight: 800; font-size: 14px; display: inline-flex; justify-content: center; align-items: center; border: none; }
+.info-card p { color: var(--text-muted); font-size: 13.5px; margin-bottom: 15px; font-weight: 600; }
+.info-btn {
+  width: 100%;
+  padding: 11px;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border: none;
+  cursor: pointer;
+}
 .info-btn.wa { background: #25d366; }
 .info-btn.ig { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); }
-.info-btn.iban { background: var(--primary-grad); }
-.iban-box { background: var(--bg-body); padding: 10px; border-radius: 6px; font-family: monospace; font-size: 13px; border: 1px dashed var(--primary); width: 100%; margin-bottom: 15px; direction: ltr; }
+.info-btn.iban { background: var(--berry-grad); }
+body.dark-mode .info-btn.iban { background: var(--gold-grad); color: #160a0e; }
+.iban-box {
+  background: var(--bg-soft);
+  padding: 10px;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 13px;
+  border: 1px dashed var(--gold-dark);
+  width: 100%;
+  margin-bottom: 14px;
+  direction: ltr;
+  word-break: break-all;
+}
 
-/* السلة والـ Modals */
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; opacity: 0; visibility: hidden; transition: 0.3s; }
+/* --- السلة والنوافذ المنبثقة --- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.3s;
+}
 .overlay.on { opacity: 1; visibility: visible; }
-.cart-sidebar { position: fixed; top: 0; right: -100%; width: 100%; height: 100%; background: var(--bg-card); z-index: 2001; transition: right 0.3s; display: flex; flex-direction: column; }
-html[dir="rtl"] .cart-sidebar { right: auto; left: -100%; transition: left 0.3s; }
+
+.cart-sidebar {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 100%;
+  max-width: 390px;
+  height: 100%;
+  background: var(--bg-card);
+  z-index: 2001;
+  transition: right 0.3s, left 0.3s;
+  display: flex;
+  flex-direction: column;
+}
+html[dir="rtl"] .cart-sidebar { right: auto; left: -100%; }
 html[dir="rtl"] .cart-sidebar.on { left: 0; }
 .cart-sidebar.on { right: 0; }
-.cart-head { padding: 15px; background: var(--primary-grad); color: #fff; display: flex; justify-content: space-between; align-items: center; }
-.cart-items { flex: 1; overflow-y: auto; padding: 15px; }
-.cart-item { display: flex; gap: 10px; padding-bottom: 15px; border-bottom: 1px solid var(--border); margin-bottom: 15px; }
-.cart-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
-.cart-footer { padding: 15px; background: var(--bg-body); border-top: 1px solid var(--border); }
-.cart-total-row.final { font-size: 18px; color: var(--primary); font-weight: 900; border-top: 2px dashed var(--border); padding-top: 10px; display: flex; justify-content: space-between;}
-.btn-checkout { width: 100%; padding: 14px; background: var(--primary-grad); color: #fff; border: none; border-radius: 10px; font-weight: 900; font-size: 16px; cursor: pointer; margin-top: 10px;}
-.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.3s; padding: 15px; }
-.modal.on { opacity: 1; visibility: visible; }
-.modal-box { background: var(--bg-card); padding: 25px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; max-height: 90vh; overflow-y: auto; }
-.modal-box h2 { color: var(--primary); margin-bottom: 15px; font-size: 20px;}
-.form-group input, .form-group textarea { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; background: var(--bg-body); color: var(--text-main); font-size: 14px; }
-.success-icon { font-size: 60px; color: var(--pal-green); margin-bottom: 10px; }
-.order-id-badge { background: linear-gradient(135deg, #f5d77e, #d4af37, #b89558); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 55px; font-weight: 900; letter-spacing: 3px; margin: 10px 0; display: inline-block; }
-.success-msg { font-size: 14px; color: var(--text-main); line-height: 1.6; font-weight: 700; margin-bottom: 20px; }
-footer { background: var(--pal-black); color: #aaa; text-align: center; padding: 20px 15px; font-size: 13px; border-top: 3px solid var(--primary); }
 
-/* --- الشاشات الكبيرة (لابتوب/تابلت) --- */
-@media(min-width: 768px) {
-  .mobile-menu-btn { display: none; }
-  .nav-links { display: flex; }
-  .hero { padding: 140px 20px 160px; }
-  .hero-wave svg { height: 100px; }
-  .section { padding: 60px 20px; }
-  .products-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
-  .p-img { height: 220px; }
-  .p-title { font-size: 16px; }
-  .p-price { font-size: 18px; }
-  .info-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
-  .cart-sidebar { width: 400px; }
-  .mobile-menu { display: none !important; }
+.cart-head {
+  padding: 15px 16px;
+  background: var(--berry-grad);
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-@media(max-width: 767px) {
-  .nav-links { display: none; }
-  .mobile-menu-btn { display: block; }
+.cart-items { flex: 1; overflow-y: auto; padding: 15px; }
+.cart-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+  align-items: center;
+}
+.cart-item img {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: var(--bg-soft);
+  padding: 4px;
+  flex-shrink: 0;
+}
+.qty-btn {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-weight: 800;
+  cursor: pointer;
+}
+.cart-footer {
+  padding: 15px;
+  background: var(--bg-soft);
+  border-top: 1px solid var(--border);
+}
+.cart-total-row.final {
+  font-size: 17px;
+  color: var(--berry);
+  font-weight: 900;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+body.dark-mode .cart-total-row.final { color: var(--gold); }
+.btn-checkout {
+  width: 100%;
+  padding: 12px;
+  background: var(--gold-grad);
+  color: #190a0f;
+  border: none;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.btn-checkout:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.25s;
+  padding: 16px;
+}
+.modal.on { opacity: 1; visibility: visible; }
+.modal-box {
+  position: relative;
+  background: var(--bg-card);
+  padding: 24px 18px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 410px;
+  text-align: center;
+  max-height: 92vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  font-size: 15px;
+  cursor: pointer;
+}
+html[dir="ltr"] .modal-close { left: auto; right: 12px; }
+.modal-box h2 { color: var(--berry); margin-bottom: 12px; font-size: 20px; }
+body.dark-mode .modal-box h2 { color: var(--gold); }
+.checkout-summary {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.checkout-summary strong { color: var(--berry); font-size: 16px; }
+body.dark-mode .checkout-summary strong { color: var(--gold); }
+.form-group input, .form-group textarea {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-size: 14px;
+}
+.form-group input:focus, .form-group textarea:focus { border-color: var(--gold-dark); }
+.success-icon { font-size: 54px; color: var(--accent-green); margin-bottom: 8px; }
+.order-id-badge {
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  margin: 6px 0;
+  display: inline-block;
+}
+.success-msg {
+  font-size: 14px;
+  color: var(--text-main);
+  line-height: 1.7;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+footer {
+  background: rgba(20, 6, 12, 0.85);
+  color: #e4d4da;
+  text-align: center;
+  padding: 20px 15px;
+  font-size: 13px;
+  border-top: 2px solid var(--gold);
+  margin-top: 20px;
+}
+body.dark-mode footer { background: #050507; }
+
+/* --- شاشات التابلت والكمبيوتر --- */
+@media (min-width: 768px) {
+  .nav-container { padding: 10px 16px; }
+  .mobile-menu-btn, .mobile-menu { display: none !important; }
+  .nav-links { display: flex; }
+  .logo-img { width: 44px; height: 44px; }
+  .logo-text { font-size: 22px; }
+  .lang-trigger { padding: 6px 12px; font-size: 13px; }
+  .theme-toggle { width: 36px; height: 36px; font-size: 15px; }
+  .cart-btn { padding: 7px 12px; font-size: 13.5px; }
+  .hero { min-height: 500px; padding: 110px 20px 120px; }
+  .section { padding: 55px 20px; }
+  .filter-menu {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+    padding: 6px 0;
+  }
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 18px;
+  }
+  .p-img { max-height: 215px; padding: 10px; }
+  .p-title { font-size: 15px; min-height: 40px; }
+  .p-price { font-size: 16.5px; }
+  .p-btn { font-size: 13.5px; padding: 10px; }
+  .info-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+}
+
+@media (max-width: 380px) {
+  .products-grid { gap: 9px; }
+  .p-img { max-height: 155px; padding: 6px; }
+  .p-info { padding: 8px 8px 10px; }
+  .p-title { font-size: 12.5px; min-height: 34px; }
+  .p-price { font-size: 14px; }
+  .p-btn { font-size: 12px; padding: 8px 6px; }
 }
 </style>
 </head>
 <body>
 
 <div class="ad-banner">
-  <div class="marquee-content" id="adText"></div>
+  <div class="marquee-track" id="adTrack"></div>
 </div>
 
 <header>
   <div class="nav-container">
-    <div class="logo-area">
-      <img src="https://scontent.cdninstagram.com/v/t51.82787-19/863421837_17962082517014176_4606145947217586420_n.jpg" class="logo-img" onerror="this.src='https://via.placeholder.com/50'">
-      <div class="logo-text" data-key="brand">Miraç</div>
-    </div>
-    
-    <div class="nav-links">
-      <a href="#home" data-key="nav_home">Ana Sayfa</a>
-      <a href="#shop" data-key="nav_shop">Ürünler</a>
-      <a href="#about" data-key="nav_about">Hakkımızda</a>
-      <a href="#contact" data-key="nav_contact">İletişim</a>
-      <a href="#payment" data-key="nav_payment">Ödeme</a>
-    </div>
+    <a href="#home" class="logo-area">
+      <img src="https://github.com/kareem203st-gif/images/raw/main/WhatsApp%20Image%202026-12-03%20at%209.45.51%20PM.jpeg?raw=true" class="logo-img" onerror="this.src='https://via.placeholder.com/50'">
+      <div class="logo-text" data-key="brand">معراج</div>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#home" data-key="nav_home">الرئيسية</a>
+      <a href="#shop" data-key="nav_shop">المنتجات</a>
+      <a href="#about" data-key="nav_about">من نحن</a>
+      <a href="#contact" data-key="nav_contact">تواصل معنا</a>
+      <a href="#payment" data-key="nav_payment">الدفع</a>
+    </nav>
 
     <div class="nav-actions">
-      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
-      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">☀️</button>
-      <div class="lang-sw">
-        <button onclick="setLang('tr')" id="btn-tr">TR</button>
-        <button onclick="setLang('ar')" id="btn-ar">AR</button>
-        <button onclick="setLang('en')" id="btn-en">EN</button>
+      <!-- قائمة اختيار اللغة الظاهرة مباشرة على الجوال والكمبيوتر -->
+      <div class="lang-dropdown" id="langDropdown">
+        <button type="button" class="lang-trigger" onclick="toggleLangMenu(event)" aria-label="Change Language">
+          <span>🌐</span>
+          <span id="currentLangLabel">AR</span>
+          <span class="lang-arrow">▼</span>
+        </button>
+        <div class="lang-menu" id="langMenu">
+          <button type="button" class="lang-option" data-lang-btn="ar" onclick="selectLang('ar')">
+            <span>العربية</span><span class="lang-code">AR</span>
+          </button>
+          <button type="button" class="lang-option" data-lang-btn="tr" onclick="selectLang('tr')">
+            <span>Türkçe</span><span class="lang-code">TR</span>
+          </button>
+          <button type="button" class="lang-option" data-lang-btn="en" onclick="selectLang('en')">
+            <span>English</span><span class="lang-code">EN</span>
+          </button>
+        </div>
       </div>
-      <button class="cart-btn" onclick="toggleCart(true)">
+
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle Theme">☀️</button>
+      <button class="cart-btn" onclick="toggleCart(true)" aria-label="Cart">
         🛒 <span class="cart-badge" id="cartBadge">0</span>
       </button>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" id="menuToggleBtn" aria-label="Menu">☰</button>
     </div>
   </div>
-  
-  <!-- قائمة الجوال -->
+
+  <!-- قائمة التنقل للجوال -->
   <div class="mobile-menu" id="mobileMenu">
-    <a href="#home" data-key="nav_home" onclick="toggleMobileMenu()">Ana Sayfa</a>
-    <a href="#shop" data-key="nav_shop" onclick="toggleMobileMenu()">Ürünler</a>
-    <a href="#about" data-key="nav_about" onclick="toggleMobileMenu()">Hakkımızda</a>
-    <a href="#contact" data-key="nav_contact" onclick="toggleMobileMenu()">İletişim</a>
-    <a href="#payment" data-key="nav_payment" onclick="toggleMobileMenu()">Ödeme</a>
+    <a href="#home" data-key="nav_home" onclick="closeMobileMenu()">الرئيسية</a>
+    <a href="#shop" data-key="nav_shop" onclick="closeMobileMenu()">المنتجات</a>
+    <a href="#about" data-key="nav_about" onclick="closeMobileMenu()">من نحن</a>
+    <a href="#contact" data-key="nav_contact" onclick="closeMobileMenu()">تواصل معنا</a>
+    <a href="#payment" data-key="nav_payment" onclick="closeMobileMenu()">الدفع</a>
   </div>
 </header>
 
@@ -202,99 +959,111 @@ footer { background: var(--pal-black); color: #aaa; text-align: center; padding:
   <div class="hero-bg"></div>
   <div class="hero-overlay"></div>
   <div class="hero-content">
-    <h1 data-key="hero_title">Bir vatana benzeyen<br><span>bir parça.</span></h1>
-    <p data-key="hero_desc">Onu taktığınızda, unutulmaz bir toprağın hatırasını taşırsınız.</p>
-  </div>
-  <div class="hero-wave">
-    <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,64 C320,120 640,0 960,64 C1280,128 1440,32 1440,32 L1440,120 L0,120 Z"></path></svg>
+    <h1 data-key="hero_title">قطعة تشبه<br><span>وطنًا لا يغيب.</span></h1>
+    <p data-key="hero_desc">حين ترتديها، تحمل معك ذكرى أرض لا تُنسى.</p>
+    <a href="#shop" class="hero-cta" data-key="hero_cta">تألق بتفاصيل منتجاتنا</a>
   </div>
 </section>
 
 <section class="section" id="shop">
-  <h2 class="sec-title" data-key="shop_title">En Yeni <span>Ürünler</span></h2>
-  
+  <h2 class="sec-title" data-key="shop_title">أحدث <span>المنتجات</span></h2>
+  <p class="sec-subtitle" data-key="shop_subtitle">تصاميم حصرية تحمل هوية ورسالة</p>
+
   <div class="filter-menu">
-    <button class="filter-btn active" onclick="filterCategory('all', this)" data-key="cat_all">Tümü</button>
-    <button class="filter-btn" onclick="filterCategory('rings', this)" data-key="cat_rings">Yüzükler</button>
-    <button class="filter-btn" onclick="filterCategory('bracelets', this)" data-key="cat_bracelets">Bileklikler</button>
-    <button class="filter-btn" onclick="filterCategory('necklaces', this)" data-key="cat_necklaces">Kolyeler</button>
-    <button class="filter-btn" onclick="filterCategory('other', this)" data-key="cat_other">Diğer</button>
+    <button class="filter-btn active" onclick="filterCategory('all', this)" data-key="cat_all">الكل</button>
+    <button class="filter-btn" onclick="filterCategory('rings', this)" data-key="cat_rings">خواتم</button>
+    <button class="filter-btn" onclick="filterCategory('bracelets', this)" data-key="cat_bracelets">أساور</button>
+    <button class="filter-btn" onclick="filterCategory('necklaces', this)" data-key="cat_necklaces">ميداليات</button>
+    <button class="filter-btn" onclick="filterCategory('bags', this)" data-key="cat_bags">شنط</button>
+    <button class="filter-btn" onclick="filterCategory('hats', this)" data-key="cat_hats">طواقي</button>
+    <button class="filter-btn" onclick="filterCategory('wallets', this)" data-key="cat_wallets">محافظ</button>
+    <button class="filter-btn" onclick="filterCategory('tasbih', this)" data-key="cat_tasbih">مسبحة</button>
+    <button class="filter-btn" onclick="filterCategory('stickers', this)" data-key="cat_stickers">ستيكرات</button>
+    <button class="filter-btn" onclick="filterCategory('magnets', this)" data-key="cat_magnets">مغناطيسات</button>
   </div>
 
   <div class="products-grid" id="productsGrid"></div>
 </section>
 
 <section class="about-sec" id="about">
-  <div class="about-content">
-    <img src="https://scontent.cdninstagram.com/v/t51.82787-19/863421837_17962082517014176_4606145947217586420_n.jpg" class="about-logo" onerror="this.src='https://via.placeholder.com/100'">
-    <h2 data-key="about_title">Biz <span>Kimiz?</span></h2>
-    <p data-key="about_p">Miraç, Filistin ile Türkiye arasında bir köprüdür. Ürettiğimiz her parçanın sadece bir süs değil; bir mesaj, bir kimlik ve unutulmaz bir toprağın hatırası olduğuna inanıyoruz.</p>
+  <div class="about-card">
+    <img src="https://github.com/kareem203st-gif/images/raw/main/WhatsApp%20Image%202026-12-03%20at%209.45.51%20PM.jpeg?raw=true" class="about-logo" onerror="this.src='https://via.placeholder.com/100'">
+    <h2 data-key="about_title">من <span>نحن؟</span></h2>
+    <p data-key="about_p">معراج هو جسر يربط فلسطين بتركيا. نؤمن أن كل قطعة نصنعها ليست زينة فقط، بل رسالة وهوية وذاكرة.</p>
   </div>
 </section>
 
 <section class="section" id="contact">
-  <h2 class="sec-title" data-key="contact_title">Bize <span>Ulaşın</span></h2>
+  <h2 class="sec-title" data-key="contact_title">تواصل <span>معنا</span></h2>
   <div class="info-grid">
     <div class="info-card">
       <svg class="contact-icon" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
       <h3>WhatsApp</h3>
-      <p>+90 500 000 00 00</p>
-      <a href="https://wa.me/905000000000" target="_blank" class="info-btn wa" data-key="btn_wa">Mesaj Gönder</a>
+      <p dir="ltr">+90 500 000 00 00</p>
+      <a href="https://wa.me/905000000000" target="_blank" class="info-btn wa" data-key="btn_wa">أرسل رسالة</a>
     </div>
     <div class="info-card">
       <svg class="contact-icon" viewBox="0 0 24 24" fill="url(#ig-grad)"><defs><linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f09433"/><stop offset="25%" stop-color="#e6683c"/><stop offset="50%" stop-color="#dc2743"/><stop offset="75%" stop-color="#cc2366"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
       <h3>Instagram</h3>
-      <p>@mirac.store.tr</p>
-      <a href="https://instagram.com" target="_blank" class="info-btn ig" data-key="btn_ig">Takip Et</a>
+      <p dir="ltr">@mirac.store.tr</p>
+      <a href="https://instagram.com" target="_blank" class="info-btn ig" data-key="btn_ig">متابعة</a>
     </div>
   </div>
 </section>
 
-<section class="section" id="payment" style="background: var(--bg-card); border-top: 1px solid var(--border);">
-  <h2 class="sec-title" data-key="pay_title">Ödeme <span>Yöntemleri</span></h2>
-  <div class="info-grid" style="grid-template-columns: 1fr; max-width: 500px;">
+<section class="section" id="payment">
+  <h2 class="sec-title" data-key="pay_title">طرق <span>الدفع</span></h2>
+  <div class="info-grid" style="grid-template-columns: 1fr; max-width: 480px;">
     <div class="info-card">
-      <h3 data-key="pay_bank">Kuveyt Türk</h3>
-      <p data-key="pay_desc">Güvenli Havale/EFT ile ödeme yapabilirsiniz.</p>
+      <h3 data-key="pay_bank">بنك الكويت</h3>
+      <p data-key="pay_desc">دفع آمن عبر الحوالة. أرسل صورة الإيصال على الواتساب.</p>
       <div class="iban-box">TR00 0000 0000 0000 0000 00</div>
-      <button onclick="copyIban()" class="info-btn iban" data-key="btn_copy">Kopyala</button>
+      <button onclick="copyIban()" class="info-btn iban" data-key="btn_copy">نسخ الآيبان</button>
     </div>
   </div>
 </section>
 
-<footer data-key="footer">© 2026 Miraç - Tüm hakları saklıdır 🇵🇸</footer>
+<footer data-key="footer">© 2026 معراج - جميع الحقوق محفوظة 🇵🇸</footer>
 
+<!-- السلة -->
 <div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
 <div class="cart-sidebar" id="cartSidebar">
   <div class="cart-head">
-    <h3 data-key="cart_title">Sepetim</h3>
-    <button onclick="toggleCart(false)" style="background:none;border:none;color:white;font-size:24px;">✕</button>
+    <h3 data-key="cart_title">سلة التسوق</h3>
+    <button onclick="toggleCart(false)" style="background:none;border:none;color:white;font-size:22px;cursor:pointer;">✕</button>
   </div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer" id="cartFooter"></div>
 </div>
 
-<div class="modal" id="checkoutModal">
+<!-- نافذة إتمام الطلب -->
+<div class="modal" id="checkoutModal" onclick="if(event.target===this) closeCheckout()">
   <div class="modal-box">
-    <h2 data-key="checkout_title">Ödeme</h2>
+    <button type="button" class="modal-close" onclick="closeCheckout()">✕</button>
+    <h2 data-key="checkout_title">إتمام الطلب</h2>
+    <div class="checkout-summary">
+      <span id="checkoutItemsCount"></span>
+      <strong id="checkoutTotalDisplay">₺ 0.00</strong>
+    </div>
     <form id="orderForm">
       <div class="form-group"><input type="text" id="fName" required></div>
       <div class="form-group"><input type="tel" id="fPhone" required></div>
       <div class="form-group"><input type="text" id="fCity" required></div>
       <div class="form-group"><input type="text" id="fAddr" required></div>
       <div class="form-group"><textarea id="fNotes" rows="2"></textarea></div>
-      <button type="submit" class="btn-checkout" data-key="btn_confirm">✓ Siparişi Onayla</button>
+      <button type="submit" class="btn-checkout" id="confirmOrderBtn" data-key="btn_confirm">✓ تأكيد الطلب</button>
     </form>
   </div>
 </div>
 
-<div class="modal" id="successModal">
+<!-- نافذة نجاح الطلب -->
+<div class="modal" id="successModal" onclick="if(event.target===this) this.classList.remove('on')">
   <div class="modal-box">
     <div class="success-icon">✓</div>
-    <h2 data-key="success_title">Siparişiniz Alındı!</h2>
+    <h2 data-key="success_title">تم استلام طلبك!</h2>
     <div class="order-id-badge" id="displayOrderId">#XXX</div>
-    <p class="success-msg" data-key="success_desc">Adınız sisteme kaydedildi. Siparişinizi onaylamak için yakında sizinle iletişime geçeceğiz.</p>
-    <button class="btn-checkout" onclick="document.getElementById('successModal').classList.remove('on')" data-key="btn_ok">Tamam</button>
+    <p class="success-msg" data-key="success_desc">تم تسجيل طلبك في النظام بنجاح. سيتم التواصل معك قريباً لتأكيد الطلب.</p>
+    <button class="btn-checkout" onclick="document.getElementById('successModal').classList.remove('on')" data-key="btn_ok">حسناً</button>
   </div>
 </div>
 
@@ -310,83 +1079,156 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-let lang = 'tr';
-let products = [], cart = [], currentCategory = 'all';
+let lang = localStorage.getItem('mirac_lang') || 'ar';
+let products = [];
+let cart = JSON.parse(localStorage.getItem('mirac_cart') || '[]');
+let currentCategory = 'all';
+
+const categoryAliases = {
+  rings: ['rings', 'ring', 'خواتم', 'خاتم', 'yüzükler'],
+  bracelets: ['bracelets', 'bracelet', 'أساور', 'اساور', 'سوار', 'bileklikler'],
+  necklaces: ['necklaces', 'necklace', 'medals', 'keychains', 'ميداليات', 'ميدالية', 'سلاسل', 'kolyeler', 'anahtarlık'],
+  bags: ['bags', 'bag', 'شنط', 'حقائب', 'شنطة', 'çantalar'],
+  hats: ['hats', 'hat', 'caps', 'طواقي', 'طاقية', 'قبعات', 'şapkalar'],
+  wallets: ['wallets', 'wallet', 'محافظ', 'محفظة', 'cüzdanlar'],
+  tasbih: ['tasbih', 'rosary', 'rosaries', 'misbaha', 'مسبحة', 'مسابح', 'tesbih'],
+  stickers: ['stickers', 'sticker', 'ستيكرات', 'ملصقات', 'stickerlar'],
+  magnets: ['magnets', 'magnet', 'مغناطيسات', 'مغناطيس', 'magnetler']
+};
 
 const trans = {
   ar: {
     brand: "معراج", nav_home: "الرئيسية", nav_shop: "المنتجات", nav_about: "من نحن", nav_contact: "تواصل معنا", nav_payment: "الدفع",
-    hero_title: "قطعة تشبه<br><span>وطنًا لا يغيب.</span>", hero_desc: "حين ترتديها، تحمل معك ذكرى أرض لا تُنسى.",
-    shop_title: "أحدث <span>المنتجات</span>", cat_all: "الكل", cat_rings: "خواتم", cat_bracelets: "أساور", cat_necklaces: "ميداليات", cat_other: "أخرى",
+    hero_title: "قطعة تشبه<br><span>وطنًا لا يغيب.</span>", hero_desc: "حين ترتديها، تحمل معك ذكرى أرض لا تُنسى.", hero_cta: "تألق بتفاصيل منتجاتنا",
+    shop_title: "أحدث <span>المنتجات</span>", shop_subtitle: "تصاميم حصرية تحمل هوية ورسالة",
+    cat_all: "الكل", cat_rings: "خواتم", cat_bracelets: "أساور", cat_necklaces: "ميداليات",
+    cat_bags: "شنط", cat_hats: "طواقي", cat_wallets: "محافظ", cat_tasbih: "مسبحة", cat_stickers: "ستيكرات", cat_magnets: "مغناطيسات",
     about_title: "من <span>نحن؟</span>", about_p: "معراج هو جسر يربط فلسطين بتركيا. نؤمن أن كل قطعة نصنعها ليست زينة فقط، بل رسالة وهوية وذاكرة.",
     contact_title: "تواصل <span>معنا</span>", btn_wa: "أرسل رسالة", btn_ig: "متابعة",
     pay_title: "طرق <span>الدفع</span>", pay_bank: "بنك الكويت", pay_desc: "دفع آمن عبر الحوالة. أرسل صورة الإيصال على الواتساب.", btn_copy: "نسخ الآيبان",
     footer: "© 2026 معراج - جميع الحقوق محفوظة 🇵🇸",
-    cart_title: "سلة التسوق", checkout_title: "إتمام الطلب", btn_confirm: "✓ تأكيد الطلب",
-    success_title: "تم استلام طلبك!", success_desc: "تم تسجيل اسمك في النظام. سيتم التواصل معك قريباً لتأكيد الطلب.", btn_ok: "حسناً",
-    add_cart: "أضف للسلة", remind: "ذكرني عند التوفر", out_stock: "غير متوفر", empty_cart: "السلة فارغة.", total: "الإجمالي:",
-    p_name: "الاسم الكامل", p_phone: "رقم الهاتف", p_city: "المدينة", p_addr: "العنوان بالتفصيل", p_notes: "ملاحظات إضافية",
-    disc_label: "خصم %{d}", ad1: "🎉 خصم خاص على المنتجات المختارة!", ad2: "🇵🇸 بركة فلسطين في تركيا", ad3: "🚚 شحن سريع لجميع المدن"
+    cart_title: "سلة التسوق", checkout_title: "إتمام الطلب", btn_confirm: "✓ تأكيد الطلب", sending: "جاري إرسال الطلب...",
+    success_title: "تم استلام طلبك!", success_desc: "تم تسجيل طلبك في النظام بنجاح. سيتم التواصل معك قريباً لتأكيد الطلب.", btn_ok: "حسناً",
+    add_cart: "أضف للسلة", added_toast: "تمت الإضافة للسلة!", remind: "ذكرني عند التوفر", out_stock: "غير متوفر",
+    empty_cart: "السلة فارغة.", total: "الإجمالي:", items_word: "منتجات", no_products: "لا توجد منتجات في هذا القسم حالياً.",
+    p_name: "الاسم الكامل", p_phone: "رقم الهاتف", p_city: "المدينة", p_addr: "العنوان بالتفصيل", p_notes: "ملاحظات إضافية (اختياري)",
+    disc_label: "خصم %{d}", ad1: "🎉 خصم خاص على المنتجات المختارة", ad2: "🇵🇸 بركة فلسطين في تركيا", ad3: "🚚 شحن سريع لجميع المدن",
+    copied_toast: "تم نسخ الآيبان بنجاح!", err_order: "حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى."
   },
   tr: {
     brand: "Miraç", nav_home: "Ana Sayfa", nav_shop: "Ürünler", nav_about: "Hakkımızda", nav_contact: "İletişim", nav_payment: "Ödeme",
-    hero_title: "Bir vatana benzeyen<br><span>bir parça.</span>", hero_desc: "Onu taktığınızda, unutulmaz bir toprağın hatırasını taşırsınız.",
-    shop_title: "En Yeni <span>Ürünler</span>", cat_all: "Tümü", cat_rings: "Yüzükler", cat_bracelets: "Bileklikler", cat_necklaces: "Kolyeler", cat_other: "Diğer",
+    hero_title: "Bir vatana benzeyen<br><span>bir parça.</span>", hero_desc: "Onu taktığınızda, unutulmaz bir toprağın hatırasını taşırsınız.", hero_cta: "Ürünlerimizin Detaylarıyla Parlayın",
+    shop_title: "En Yeni <span>Ürünler</span>", shop_subtitle: "Kimlik ve mesaj taşıyan özel tasarımlar",
+    cat_all: "Tümü", cat_rings: "Yüzükler", cat_bracelets: "Bileklikler", cat_necklaces: "Madalyonlar",
+    cat_bags: "Çantalar", cat_hats: "Şapkalar", cat_wallets: "Cüzdanlar", cat_tasbih: "Tesbih", cat_stickers: "Stickerlar", cat_magnets: "Magnetler",
     about_title: "Biz <span>Kimiz?</span>", about_p: "Miraç, Filistin ile Türkiye arasında bir köprüdür. Ürettiğimiz her parçanın sadece bir süs değil; bir mesaj, bir kimlik ve unutulmaz bir toprağın hatırası olduğuna inanıyoruz.",
     contact_title: "Bize <span>Ulaşın</span>", btn_wa: "Mesaj Gönder", btn_ig: "Takip Et",
-    pay_title: "Ödeme <span>Yöntemleri</span>", pay_bank: "Kuveyt Türk", pay_desc: "Güvenli Havale/EFT ile ödeme yapabilirsiniz.", btn_copy: "Kopyala",
+    pay_title: "Ödeme <span>Yöntemleri</span>", pay_bank: "Kuveyt Türk", pay_desc: "Güvenli Havale/EFT ile ödeme yapabilirsiniz.", btn_copy: "IBAN Kopyala",
     footer: "© 2026 Miraç - Tüm hakları saklıdır 🇵🇸",
-    cart_title: "Sepetim", checkout_title: "Ödeme", btn_confirm: "✓ Siparişi Onayla",
-    success_title: "Siparişiniz Alındı!", success_desc: "Adınız sisteme kaydedildi. Siparişinizi onaylamak için yakında sizinle iletişime geçeceğiz.", btn_ok: "Tamam",
-    add_cart: "Sepete Ekle", remind: "Gelince Haber Ver", out_stock: "Stokta Yok", empty_cart: "Sepetiniz boş.", total: "Toplam:",
-    p_name: "Ad Soyad", p_phone: "Telefon", p_city: "Şehir", p_addr: "Adres", p_notes: "Ek Notlar",
-    disc_label: "İndirim %{d}", ad1: "🎉 Seçili Ürünlerde Özel İndirim!", ad2: "🇵🇸 Filistin'in Bereketi Türkiye'de", ad3: "🚚 Hızlı Kargo İmkanı"
+    cart_title: "Sepetim", checkout_title: "Siparişi Tamamla", btn_confirm: "✓ Siparişi Onayla", sending: "Gönderiliyor...",
+    success_title: "Siparişiniz Alındı!", success_desc: "Siparişiniz sisteme kaydedildi. Onaylamak için yakında sizinle iletişime geçeceğiz.", btn_ok: "Tamam",
+    add_cart: "Sepete Ekle", added_toast: "Sepete Eklendi!", remind: "Gelince Haber Ver", out_stock: "Stokta Yok",
+    empty_cart: "Sepetiniz boş.", total: "Toplam:", items_word: "ürün", no_products: "Bu kategoride ürün bulunmuyor.",
+    p_name: "Ad Soyad", p_phone: "Telefon", p_city: "Şehir", p_addr: "Açık Adres", p_notes: "Ek Notlar (Opsiyonel)",
+    disc_label: "İndirim %{d}", ad1: "🎉 Seçili Ürünlerde Özel İndirim", ad2: "🇵🇸 Filistin'in Bereketi Türkiye'de", ad3: "🚚 Tüm Şehirlere Hızlı Kargo",
+    copied_toast: "IBAN kopyalandı!", err_order: "Sipariş gönderilirken hata oluştu, lütfen tekrar deneyin."
   },
   en: {
     brand: "Miraj", nav_home: "Home", nav_shop: "Products", nav_about: "About", nav_contact: "Contact", nav_payment: "Payment",
-    hero_title: "A piece that resembles<br><span>a homeland.</span>", hero_desc: "When you wear it, you carry the memory of an unforgettable land.",
-    shop_title: "Latest <span>Products</span>", cat_all: "All", cat_rings: "Rings", cat_bracelets: "Bracelets", cat_necklaces: "Necklaces", cat_other: "Other",
-    about_title: "Who <span>We Are</span>", about_p: "Miraj is a bridge between Palestine and Turkey. Every piece we craft is more than decoration.",
+    hero_title: "A piece that resembles<br><span>a homeland.</span>", hero_desc: "When you wear it, you carry the memory of an unforgettable land.", hero_cta: "Shine with Our Details",
+    shop_title: "Latest <span>Products</span>", shop_subtitle: "Exclusive designs carrying identity and a message",
+    cat_all: "All", cat_rings: "Rings", cat_bracelets: "Bracelets", cat_necklaces: "Medals",
+    cat_bags: "Bags", cat_hats: "Hats", cat_wallets: "Wallets", cat_tasbih: "Tasbih", cat_stickers: "Stickers", cat_magnets: "Magnets",
+    about_title: "Who <span>We Are</span>", about_p: "Miraj is a bridge between Palestine and Turkey. Every piece we craft is more than decoration—it is a message, identity, and memory.",
     contact_title: "Contact <span>Us</span>", btn_wa: "Send Message", btn_ig: "Follow",
-    pay_title: "Payment <span>Methods</span>", pay_bank: "Kuwait Bank", pay_desc: "Secure transfer. Send receipt on WhatsApp.", btn_copy: "Copy IBAN",
+    pay_title: "Payment <span>Methods</span>", pay_bank: "Kuveyt Türk", pay_desc: "Secure bank transfer. Send receipt on WhatsApp.", btn_copy: "Copy IBAN",
     footer: "© 2026 Miraj - All rights reserved 🇵🇸",
-    cart_title: "My Cart", checkout_title: "Checkout", btn_confirm: "✓ Confirm Order",
-    success_title: "Order Received!", success_desc: "Your name is registered. We will contact you soon.", btn_ok: "OK",
-    add_cart: "Add to Cart", remind: "Notify Me", out_stock: "Out of Stock", empty_cart: "Cart is empty.", total: "Total:",
-    p_name: "Full Name", p_phone: "Phone", p_city: "City", p_addr: "Address", p_notes: "Notes",
-    disc_label: "{d}% OFF", ad1: "🎉 Special Discount!", ad2: "🇵🇸 Palestine's Blessings", ad3: "🚚 Fast Shipping"
+    cart_title: "My Cart", checkout_title: "Checkout", btn_confirm: "✓ Confirm Order", sending: "Submitting...",
+    success_title: "Order Received!", success_desc: "Your order has been registered. We will contact you shortly to confirm.", btn_ok: "OK",
+    add_cart: "Add to Cart", added_toast: "Added to cart!", remind: "Notify Me", out_stock: "Out of Stock",
+    empty_cart: "Your cart is empty.", total: "Total:", items_word: "items", no_products: "No products in this category yet.",
+    p_name: "Full Name", p_phone: "Phone Number", p_city: "City", p_addr: "Full Address", p_notes: "Additional Notes (Optional)",
+    disc_label: "{d}% OFF", ad1: "🎉 Special Discount on Selected Items", ad2: "🇵🇸 Palestine's Blessings in Turkey", ad3: "🚚 Fast Shipping Nationwide",
+    copied_toast: "IBAN copied!", err_order: "Something went wrong. Please try again."
   }
 };
 
+function showToast(msg, isError = false) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:${isError ? '#b91c1c' : '#4a0d23'}; color:#fff; padding:10px 22px; border-radius:30px; font-weight:700; z-index:9999; font-size:13.5px; box-shadow:0 8px 20px rgba(0,0,0,0.3); border:1px solid var(--gold); white-space:nowrap;`;
+  toast.innerText = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2200);
+}
+
+/* --- التحكم بقائمة اللغة المنسدلة --- */
+function toggleLangMenu(e) {
+  e.stopPropagation();
+  closeMobileMenu();
+  document.getElementById('langDropdown').classList.toggle('open');
+}
+
+function selectLang(l) {
+  setLang(l);
+  document.getElementById('langDropdown').classList.remove('open');
+}
+
+document.addEventListener('click', (e) => {
+  const dropdown = document.getElementById('langDropdown');
+  if (dropdown && !dropdown.contains(e.target)) {
+    dropdown.classList.remove('open');
+  }
+});
+
 function toggleMobileMenu() {
-  document.getElementById('mobileMenu').classList.toggle('active');
+  document.getElementById('langDropdown').classList.remove('open');
+  const menu = document.getElementById('mobileMenu');
+  const btn = document.getElementById('menuToggleBtn');
+  const isOpen = menu.classList.toggle('active');
+  btn.innerText = isOpen ? '✕' : '☰';
+}
+
+function closeMobileMenu() {
+  document.getElementById('mobileMenu').classList.remove('active');
+  document.getElementById('menuToggleBtn').innerText = '☰';
 }
 
 function toggleTheme() {
-  document.body.classList.toggle('dark-mode');
-  document.getElementById('themeBtn').innerText = document.body.classList.contains('dark-mode') ? '🌙' : '☀️';
+  const isDark = document.body.classList.toggle('dark-mode');
+  document.getElementById('themeBtn').innerText = isDark ? '🌙' : '☀️';
+  localStorage.setItem('mirac_theme', isDark ? 'dark' : 'light');
 }
 
-// الترجمة تعتمد على data-key لضمان عدم التعليق
+if (localStorage.getItem('mirac_theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  document.getElementById('themeBtn').innerText = '🌙';
+}
+
 function setLang(l) {
   lang = l;
+  localStorage.setItem('mirac_lang', l);
   document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = l;
-  
-  document.querySelectorAll('.lang-sw button').forEach(b => b.classList.remove('active'));
-  document.getElementById(`btn-${l}`).classList.add('active');
-  
-  const t = trans[l];
-  
-  document.querySelectorAll('[data-key]').forEach(el => {
-    const key = el.getAttribute('data-key');
-    if(t[key]) el.innerHTML = t[key];
+
+  document.getElementById('currentLangLabel').innerText = l.toUpperCase();
+  document.querySelectorAll('[data-lang-btn]').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-lang-btn') === l);
   });
 
-  // الإعلانات
-  document.getElementById('adText').innerHTML = `<span>${t.ad1}</span><span>${t.ad2}</span><span>${t.ad3}</span>`;
+  const t = trans[l];
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const key = el.getAttribute('data-key');
+    if (t[key]) el.innerHTML = t[key];
+  });
 
-  // الحقول
+  const adGroupHTML = `
+    <div class="marquee-group">
+      <span>${t.ad1}</span><span class="marquee-sep">✦</span>
+      <span>${t.ad2}</span><span class="marquee-sep">✦</span>
+      <span>${t.ad3}</span><span class="marquee-sep">✦</span>
+    </div>`;
+  document.getElementById('adTrack').innerHTML = adGroupHTML + adGroupHTML;
+
   document.getElementById('fName').placeholder = t.p_name;
   document.getElementById('fPhone').placeholder = t.p_phone;
   document.getElementById('fCity').placeholder = t.p_city;
@@ -404,6 +1246,13 @@ function filterCategory(cat, btn) {
   renderProducts();
 }
 
+function matchesCategory(productCat, selectedCat) {
+  if (selectedCat === 'all') return true;
+  const val = String(productCat || '').trim().toLowerCase();
+  const aliases = categoryAliases[selectedCat] || [selectedCat];
+  return aliases.includes(val);
+}
+
 db.collection('products').orderBy('createdAt', 'desc').onSnapshot(snap => {
   products = [];
   snap.forEach(doc => products.push({ id: doc.id, ...doc.data() }));
@@ -413,62 +1262,67 @@ db.collection('products').orderBy('createdAt', 'desc').onSnapshot(snap => {
 function renderProducts() {
   const grid = document.getElementById('productsGrid');
   const t = trans[lang];
-  let filtered = currentCategory === 'all' ? products : products.filter(p => p.category === currentCategory);
+  const filtered = products.filter(p => matchesCategory(p.category, currentCategory));
 
-  if (!filtered.length) { 
-    grid.innerHTML = `<p style="text-align:center;grid-column:1/-1;font-weight:bold;padding:20px;">${lang === 'ar' ? 'لا توجد منتجات' : 'Ürün yok'}</p>`; 
-    return; 
+  if (!filtered.length) {
+    grid.innerHTML = `<p style="text-align:center;grid-column:1/-1;font-weight:700;padding:30px;color:var(--text-on-bg-muted);">${t.no_products}</p>`;
+    return;
   }
-  
+
   grid.innerHTML = filtered.map(p => {
     const base = parseFloat(p.price) || 0;
     const disc = parseFloat(p.discount) || 0;
-    const final = disc > 0 ? base * (1 - disc/100) : base;
-    const title = typeof p.title === 'object' ? (p.title[lang] || p.title.tr) : p.name;
+    const final = disc > 0 ? base * (1 - disc / 100) : base;
+    const title = typeof p.title === 'object' ? (p.title[lang] || p.title.tr || p.title.ar || '') : (p.name || '');
     const isStock = p.inStock !== false;
     const discText = disc > 0 ? t.disc_label.replace('{d}', disc) : '';
 
     return `
     <div class="product-card">
       <div class="p-img">
-        <img src="${p.image || 'https://via.placeholder.com/300'}" onerror="this.src='https://via.placeholder.com/300'">
+        <img src="${p.image || 'https://via.placeholder.com/300'}" alt="${title}" loading="lazy" onerror="this.src='https://via.placeholder.com/300'">
         ${disc > 0 ? `<div class="p-discount">${discText}</div>` : ''}
         ${!isStock ? `<div class="p-stock">${t.out_stock}</div>` : ''}
       </div>
       <div class="p-info">
         <div class="p-title">${title}</div>
         <div class="p-price">₺ ${final.toFixed(2)} ${disc > 0 ? `<del>₺ ${base.toFixed(2)}</del>` : ''}</div>
-        ${isStock 
+        ${isStock
           ? `<button class="p-btn" onclick="addToCart('${p.id}')">${t.add_cart}</button>`
-          : `<button class="p-btn remind" onclick="remindMe('${p.id}', '${title}')">${t.remind}</button>`
+          : `<button class="p-btn remind" onclick="remindMe('${p.id}')">${t.remind}</button>`
         }
       </div>
     </div>`;
   }).join('');
 }
 
+function saveCart() {
+  localStorage.setItem('mirac_cart', JSON.stringify(cart));
+}
+
 function addToCart(id) {
   const p = products.find(x => x.id === id);
+  if (!p) return;
   const existing = cart.find(x => x.id === id);
   const base = parseFloat(p.price) || 0;
   const disc = parseFloat(p.discount) || 0;
   const final = disc > 0 ? base * (1 - disc / 100) : base;
-  
-  if (existing) { existing.qty++; } 
-  else { cart.push({ id: p.id, title: p.title, price: base, finalPrice: final, img: p.image, qty: 1 }); }
-  
+
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ id: p.id, title: p.title || p.name, price: base, finalPrice: final, img: p.image, qty: 1 });
+  }
+
+  saveCart();
   renderCart();
-  const toast = document.createElement('div');
-  toast.style.cssText = "position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--pal-green); color:#fff; padding:12px 20px; border-radius:8px; font-weight:bold; z-index:9999; font-size:14px;";
-  toast.innerText = lang === 'ar' ? "تمت الإضافة للسلة!" : "Sepete Eklendi!";
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 2000);
+  showToast(trans[lang].added_toast);
 }
 
 function toggleCart(open) {
   document.getElementById('cartSidebar').classList.toggle('on', open);
   document.getElementById('overlay').classList.toggle('on', open);
-  renderCart();
+  if (open) renderCart();
 }
 
 function renderCart() {
@@ -476,38 +1330,38 @@ function renderCart() {
   const footer = document.getElementById('cartFooter');
   const t = trans[lang];
   let total = 0;
-  
+
   if (!cart.length) {
-    container.innerHTML = `<p style="text-align:center;padding:30px;font-weight:bold;">${t.empty_cart}</p>`;
+    container.innerHTML = `<p style="text-align:center;padding:40px 10px;font-weight:700;color:var(--text-muted);">${t.empty_cart}</p>`;
     footer.innerHTML = '';
     document.getElementById('cartBadge').innerText = '0';
     return;
   }
-  
+
   container.innerHTML = cart.map((item, idx) => {
     total += (item.finalPrice * item.qty);
-    const title = typeof item.title === 'object' ? (item.title[lang] || item.title.tr) : item.title;
+    const title = typeof item.title === 'object' ? (item.title[lang] || item.title.tr || item.title.ar || '') : item.title;
     return `
     <div class="cart-item">
-      <img src="${item.img || 'https://via.placeholder.com/70'}">
+      <img src="${item.img || 'https://via.placeholder.com/70'}" alt="${title}">
       <div style="flex:1;">
         <div style="font-weight:800; font-size:14px;">${title}</div>
-        <div style="color:var(--primary); font-weight:900; margin-top:5px;">₺ ${(item.finalPrice * item.qty).toFixed(2)}</div>
+        <div style="color:var(--gold-dark); font-weight:900; margin-top:4px;">₺ ${(item.finalPrice * item.qty).toFixed(2)}</div>
         <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
-          <button onclick="changeQty(${idx}, -1)" style="width:26px;height:26px;border-radius:50%;border:1px solid #ccc;background:#fff;font-weight:bold;">-</button>
-          <span style="font-weight:bold;">${item.qty}</span>
-          <button onclick="changeQty(${idx}, 1)" style="width:26px;height:26px;border-radius:50%;border:1px solid #ccc;background:#fff;font-weight:bold;">+</button>
+          <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
+          <span style="font-weight:800;">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
         </div>
       </div>
     </div>`;
   }).join('');
-  
+
   footer.innerHTML = `
     <div class="cart-total-row final">
       <span>${t.total}</span>
       <span>₺ ${total.toFixed(2)}</span>
     </div>
-    <button class="btn-checkout" onclick="document.getElementById('checkoutModal').classList.add('on')">${t.checkout_title}</button>
+    <button class="btn-checkout" onclick="openCheckout()">${t.checkout_title}</button>
   `;
   document.getElementById('cartBadge').innerText = cart.reduce((sum, item) => sum + item.qty, 0);
 }
@@ -515,51 +1369,86 @@ function renderCart() {
 function changeQty(idx, delta) {
   cart[idx].qty += delta;
   if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  saveCart();
   renderCart();
 }
 
-async function remindMe(id, title) {
-  const contact = prompt(lang === 'ar' ? "أدخل بريدك الإلكتروني:" : "E-posta girin:");
-  if (!contact) return;
-  await db.collection('reminders').add({ productId: id, productName: title, contact: contact, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
-  alert(lang === 'ar' ? "تم التسجيل!" : "Kaydedildi!");
+function openCheckout() {
+  if (!cart.length) return;
+  const total = cart.reduce((sum, item) => sum + (item.finalPrice * item.qty), 0);
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
+  document.getElementById('checkoutItemsCount').innerText = `${count} ${trans[lang].items_word}`;
+  document.getElementById('checkoutTotalDisplay').innerText = `₺ ${total.toFixed(2)}`;
+  toggleCart(false);
+  document.getElementById('checkoutModal').classList.add('on');
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutModal').classList.remove('on');
+}
+
+async function remindMe(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const title = typeof p.title === 'object' ? (p.title[lang] || p.title.tr || p.title.ar || '') : (p.name || '');
+  const contact = prompt(lang === 'ar' ? "أدخل بريدك الإلكتروني أو رقم هاتفك:" : (lang === 'tr' ? "E-posta veya telefon girin:" : "Enter your email or phone:"));
+  if (!contact || !contact.trim()) return;
+  try {
+    await db.collection('reminders').add({
+      productId: id,
+      productName: title,
+      contact: contact.trim(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    showToast(lang === 'ar' ? "تم التسجيل بنجاح!" : (lang === 'tr' ? "Kaydedildi!" : "Saved!"));
+  } catch (err) {
+    showToast(trans[lang].err_order, true);
+  }
 }
 
 document.getElementById('orderForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!cart.length) return;
-  
-  let total = cart.reduce((sum, item) => sum + (item.finalPrice * item.qty), 0);
+
+  const btn = document.getElementById('confirmOrderBtn');
+  btn.disabled = true;
+  btn.innerText = trans[lang].sending;
+
+  const total = cart.reduce((sum, item) => sum + (item.finalPrice * item.qty), 0);
   try {
     const docRef = await db.collection('orders').add({
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      name: document.getElementById('fName').value,
-      phone: document.getElementById('fPhone').value,
-      city: document.getElementById('fCity').value,
-      address: document.getElementById('fAddr').value,
-      notes: document.getElementById('fNotes').value,
+      name: document.getElementById('fName').value.trim(),
+      phone: document.getElementById('fPhone').value.trim(),
+      city: document.getElementById('fCity').value.trim(),
+      address: document.getElementById('fAddr').value.trim(),
+      notes: document.getElementById('fNotes').value.trim(),
       items: cart,
       total: total,
       status: 'pending'
     });
-    
+
     document.getElementById('displayOrderId').innerText = `#${docRef.id.slice(-3).toUpperCase()}`;
+    document.getElementById('orderForm').reset();
     cart = [];
+    saveCart();
     renderCart();
-    toggleCart(false);
-    document.getElementById('checkoutModal').classList.remove('on');
+    closeCheckout();
     document.getElementById('successModal').classList.add('on');
   } catch (error) {
-    alert("Error!");
+    showToast(trans[lang].err_order, true);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = trans[lang].btn_confirm;
   }
 });
 
 function copyIban() {
   navigator.clipboard.writeText("TR00 0000 0000 0000 0000 00");
-  alert(trans[lang].btn_copy);
+  showToast(trans[lang].copied_toast);
 }
 
-setLang('tr');
+setLang(lang);
 </script>
 </body>
 </html>
