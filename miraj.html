@@ -31,7 +31,7 @@
   --shadow: 0 10px 26px rgba(45, 8, 22, 0.22);
 
   /* === ضع رابط صورتك الخاصة للغلاف هنا === */
-  --hero-bg-url: url('https://github.com/kareem203st-gif/images/raw/main/WhatsApp%20Image%202026-12-03%20at%209.45.51%20PM.jpeg?raw=true');
+  --hero-bg-url: url('https://images.unsplash.com/photo-1542186054-4d5d8e60829b?q=80&w=1920&auto=format&fit=crop');
 }
 
 /* الوضع الليلي: أسود غامق مع إضاءة خفيفة */
@@ -156,9 +156,7 @@ body.dark-mode .nav-links a:hover { color: var(--gold); }
 }
 
 /* قائمة اللغة الظاهرة بوضوح في الهيدر */
-.lang-dropdown {
-  position: relative;
-}
+.lang-dropdown { position: relative; }
 .lang-trigger {
   display: flex;
   align-items: center;
@@ -174,19 +172,10 @@ body.dark-mode .nav-links a:hover { color: var(--gold); }
   white-space: nowrap;
   transition: 0.2s;
 }
-.lang-trigger:hover {
-  border-color: var(--berry);
-}
-body.dark-mode .lang-trigger {
-  border-color: rgba(229, 190, 82, 0.55);
-}
-.lang-arrow {
-  font-size: 9px;
-  transition: transform 0.2s;
-}
-.lang-dropdown.open .lang-arrow {
-  transform: rotate(180deg);
-}
+.lang-trigger:hover { border-color: var(--berry); }
+body.dark-mode .lang-trigger { border-color: rgba(229, 190, 82, 0.55); }
+.lang-arrow { font-size: 9px; transition: transform 0.2s; }
+.lang-dropdown.open .lang-arrow { transform: rotate(180deg); }
 .lang-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -202,13 +191,8 @@ body.dark-mode .lang-trigger {
   gap: 4px;
   z-index: 1200;
 }
-html[dir="ltr"] .lang-menu {
-  left: auto;
-  right: 0;
-}
-.lang-dropdown.open .lang-menu {
-  display: flex;
-}
+html[dir="ltr"] .lang-menu { left: auto; right: 0; }
+.lang-dropdown.open .lang-menu { display: flex; }
 .lang-option {
   display: flex;
   align-items: center;
@@ -224,22 +208,10 @@ html[dir="ltr"] .lang-menu {
   cursor: pointer;
   transition: 0.2s;
 }
-.lang-option:hover {
-  background: var(--bg-soft);
-}
-.lang-option.active {
-  background: var(--berry-grad);
-  color: #fff;
-}
-body.dark-mode .lang-option.active {
-  background: var(--gold-grad);
-  color: #160a0e;
-}
-.lang-code {
-  font-size: 11px;
-  opacity: 0.8;
-  font-weight: 800;
-}
+.lang-option:hover { background: var(--bg-soft); }
+.lang-option.active { background: var(--berry-grad); color: #fff; }
+body.dark-mode .lang-option.active { background: var(--gold-grad); color: #160a0e; }
+.lang-code { font-size: 11px; opacity: 0.8; font-weight: 800; }
 
 .theme-toggle {
   background: var(--bg-soft);
@@ -315,7 +287,7 @@ body.dark-mode .lang-option.active {
 }
 .mobile-menu a:hover { background: var(--berry); color: #fff; }
 
-/* --- الغلاف (صورة خلفية + زر تألق بتفاصيل منتجاتنا) --- */
+/* --- الغلاف --- */
 .hero {
   position: relative;
   min-height: 400px;
@@ -454,7 +426,7 @@ body.dark-mode .filter-btn {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
 }
 .product-card {
   background: var(--bg-card);
@@ -482,6 +454,7 @@ body.dark-mode .filter-btn {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  cursor: pointer;
 }
 .p-img img {
   width: 100%;
@@ -522,7 +495,8 @@ html[dir="ltr"] .p-stock { right: auto; left: 8px; }
   text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  flex: 1;
+  gap: 5px;
 }
 .p-title {
   font-size: 13.5px;
@@ -533,8 +507,32 @@ html[dir="ltr"] .p-stock { right: auto; left: 8px; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 36px;
+  cursor: pointer;
 }
+/* معاينة الوصف داخل البطاقة */
+.p-desc {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  cursor: pointer;
+  margin-bottom: 2px;
+}
+.p-more-link {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gold-dark);
+  cursor: pointer;
+  background: none;
+  border: none;
+  align-self: center;
+  padding: 0 4px;
+}
+body.dark-mode .p-more-link { color: var(--gold); }
+
 .p-price {
   font-size: 15px;
   font-weight: 900;
@@ -544,6 +542,8 @@ html[dir="ltr"] .p-stock { right: auto; left: 8px; }
   justify-content: center;
   gap: 6px;
   flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 4px;
 }
 body.dark-mode .p-price { color: var(--gold); }
 .p-price del {
@@ -561,7 +561,7 @@ body.dark-mode .p-price { color: var(--gold); }
   font-weight: 800;
   cursor: pointer;
   font-size: 12.5px;
-  margin-top: 2px;
+  margin-top: 4px;
   transition: opacity 0.2s, transform 0.15s;
 }
 body.dark-mode .p-btn {
@@ -573,6 +573,59 @@ body.dark-mode .p-btn {
   background: var(--bg-soft);
   color: var(--text-main);
   border: 1px solid var(--border);
+}
+
+/* --- نافذة تفاصيل المنتج الكاملة --- */
+.pm-img-wrap {
+  width: 100%;
+  background: var(--bg-soft);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pm-img-wrap img {
+  max-height: 260px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.pm-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+.pm-price {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--berry);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+body.dark-mode .pm-price { color: var(--gold); }
+.pm-price del {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.pm-desc {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text-muted);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  white-space: pre-line;
+  text-align: start;
 }
 
 /* --- من نحن والتواصل والدفع --- */
@@ -778,7 +831,7 @@ body.dark-mode .cart-total-row.final { color: var(--gold); }
   padding: 24px 18px;
   border-radius: 16px;
   width: 100%;
-  max-width: 410px;
+  max-width: 430px;
   text-align: center;
   max-height: 92vh;
   overflow-y: auto;
@@ -796,6 +849,7 @@ body.dark-mode .cart-total-row.final { color: var(--gold); }
   border-radius: 50%;
   font-size: 15px;
   cursor: pointer;
+  z-index: 5;
 }
 html[dir="ltr"] .modal-close { left: auto; right: 12px; }
 .modal-box h2 { color: var(--berry); margin-bottom: 12px; font-size: 20px; }
@@ -875,11 +929,12 @@ body.dark-mode footer { background: #050507; }
     padding: 6px 0;
   }
   .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 18px;
   }
   .p-img { max-height: 215px; padding: 10px; }
-  .p-title { font-size: 15px; min-height: 40px; }
+  .p-title { font-size: 15px; }
+  .p-desc { font-size: 12.5px; }
   .p-price { font-size: 16.5px; }
   .p-btn { font-size: 13.5px; padding: 10px; }
   .info-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -889,7 +944,8 @@ body.dark-mode footer { background: #050507; }
   .products-grid { gap: 9px; }
   .p-img { max-height: 155px; padding: 6px; }
   .p-info { padding: 8px 8px 10px; }
-  .p-title { font-size: 12.5px; min-height: 34px; }
+  .p-title { font-size: 12.5px; }
+  .p-desc { font-size: 11px; }
   .p-price { font-size: 14px; }
   .p-btn { font-size: 12px; padding: 8px 6px; }
 }
@@ -904,7 +960,7 @@ body.dark-mode footer { background: #050507; }
 <header>
   <div class="nav-container">
     <a href="#home" class="logo-area">
-      <img src="https://github.com/kareem203st-gif/images/raw/main/WhatsApp%20Image%202026-12-03%20at%209.45.51%20PM.jpeg?raw=true" class="logo-img" onerror="this.src='https://via.placeholder.com/50'">
+      <img src="https://scontent.cdninstagram.com/v/t51.82787-19/863421837_17962082517014176_4606145947217586420_n.jpg" class="logo-img" onerror="this.src='https://via.placeholder.com/50'">
       <div class="logo-text" data-key="brand">معراج</div>
     </a>
 
@@ -917,7 +973,6 @@ body.dark-mode footer { background: #050507; }
     </nav>
 
     <div class="nav-actions">
-      <!-- قائمة اختيار اللغة الظاهرة مباشرة على الجوال والكمبيوتر -->
       <div class="lang-dropdown" id="langDropdown">
         <button type="button" class="lang-trigger" onclick="toggleLangMenu(event)" aria-label="Change Language">
           <span>🌐</span>
@@ -945,7 +1000,6 @@ body.dark-mode footer { background: #050507; }
     </div>
   </div>
 
-  <!-- قائمة التنقل للجوال -->
   <div class="mobile-menu" id="mobileMenu">
     <a href="#home" data-key="nav_home" onclick="closeMobileMenu()">الرئيسية</a>
     <a href="#shop" data-key="nav_shop" onclick="closeMobileMenu()">المنتجات</a>
@@ -987,7 +1041,7 @@ body.dark-mode footer { background: #050507; }
 
 <section class="about-sec" id="about">
   <div class="about-card">
-    <img src="https://github.com/kareem203st-gif/images/raw/main/WhatsApp%20Image%202026-12-03%20at%209.45.51%20PM.jpeg?raw=true" class="about-logo" onerror="this.src='https://via.placeholder.com/100'">
+    <img src="https://scontent.cdninstagram.com/v/t51.82787-19/863421837_17962082517014176_4606145947217586420_n.jpg" class="about-logo" onerror="this.src='https://via.placeholder.com/100'">
     <h2 data-key="about_title">من <span>نحن؟</span></h2>
     <p data-key="about_p">معراج هو جسر يربط فلسطين بتركيا. نؤمن أن كل قطعة نصنعها ليست زينة فقط، بل رسالة وهوية وذاكرة.</p>
   </div>
@@ -1034,6 +1088,20 @@ body.dark-mode footer { background: #050507; }
   </div>
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer" id="cartFooter"></div>
+</div>
+
+<!-- نافذة تفاصيل المنتج (الوصف الكامل) -->
+<div class="modal" id="productModal" onclick="if(event.target===this) closeProductModal()">
+  <div class="modal-box">
+    <button type="button" class="modal-close" onclick="closeProductModal()">✕</button>
+    <div class="pm-img-wrap">
+      <img id="pmImg" src="" alt="">
+    </div>
+    <div class="pm-title" id="pmTitle"></div>
+    <div class="pm-price" id="pmPrice"></div>
+    <div class="pm-desc" id="pmDesc"></div>
+    <div id="pmAction"></div>
+  </div>
 </div>
 
 <!-- نافذة إتمام الطلب -->
@@ -1110,7 +1178,7 @@ const trans = {
     cart_title: "سلة التسوق", checkout_title: "إتمام الطلب", btn_confirm: "✓ تأكيد الطلب", sending: "جاري إرسال الطلب...",
     success_title: "تم استلام طلبك!", success_desc: "تم تسجيل طلبك في النظام بنجاح. سيتم التواصل معك قريباً لتأكيد الطلب.", btn_ok: "حسناً",
     add_cart: "أضف للسلة", added_toast: "تمت الإضافة للسلة!", remind: "ذكرني عند التوفر", out_stock: "غير متوفر",
-    empty_cart: "السلة فارغة.", total: "الإجمالي:", items_word: "منتجات", no_products: "لا توجد منتجات في هذا القسم حالياً.",
+    read_more: "عرض التفاصيل", empty_cart: "السلة فارغة.", total: "الإجمالي:", items_word: "منتجات", no_products: "لا توجد منتجات في هذا القسم حالياً.",
     p_name: "الاسم الكامل", p_phone: "رقم الهاتف", p_city: "المدينة", p_addr: "العنوان بالتفصيل", p_notes: "ملاحظات إضافية (اختياري)",
     disc_label: "خصم %{d}", ad1: "🎉 خصم خاص على المنتجات المختارة", ad2: "🇵🇸 بركة فلسطين في تركيا", ad3: "🚚 شحن سريع لجميع المدن",
     copied_toast: "تم نسخ الآيبان بنجاح!", err_order: "حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى."
@@ -1128,7 +1196,7 @@ const trans = {
     cart_title: "Sepetim", checkout_title: "Siparişi Tamamla", btn_confirm: "✓ Siparişi Onayla", sending: "Gönderiliyor...",
     success_title: "Siparişiniz Alındı!", success_desc: "Siparişiniz sisteme kaydedildi. Onaylamak için yakında sizinle iletişime geçeceğiz.", btn_ok: "Tamam",
     add_cart: "Sepete Ekle", added_toast: "Sepete Eklendi!", remind: "Gelince Haber Ver", out_stock: "Stokta Yok",
-    empty_cart: "Sepetiniz boş.", total: "Toplam:", items_word: "ürün", no_products: "Bu kategoride ürün bulunmuyor.",
+    read_more: "Detayları Gör", empty_cart: "Sepetiniz boş.", total: "Toplam:", items_word: "ürün", no_products: "Bu kategoride ürün bulunmuyor.",
     p_name: "Ad Soyad", p_phone: "Telefon", p_city: "Şehir", p_addr: "Açık Adres", p_notes: "Ek Notlar (Opsiyonel)",
     disc_label: "İndirim %{d}", ad1: "🎉 Seçili Ürünlerde Özel İndirim", ad2: "🇵🇸 Filistin'in Bereketi Türkiye'de", ad3: "🚚 Tüm Şehirlere Hızlı Kargo",
     copied_toast: "IBAN kopyalandı!", err_order: "Sipariş gönderilirken hata oluştu, lütfen tekrar deneyin."
@@ -1146,12 +1214,32 @@ const trans = {
     cart_title: "My Cart", checkout_title: "Checkout", btn_confirm: "✓ Confirm Order", sending: "Submitting...",
     success_title: "Order Received!", success_desc: "Your order has been registered. We will contact you shortly to confirm.", btn_ok: "OK",
     add_cart: "Add to Cart", added_toast: "Added to cart!", remind: "Notify Me", out_stock: "Out of Stock",
-    empty_cart: "Your cart is empty.", total: "Total:", items_word: "items", no_products: "No products in this category yet.",
+    read_more: "View Details", empty_cart: "Your cart is empty.", total: "Total:", items_word: "items", no_products: "No products in this category yet.",
     p_name: "Full Name", p_phone: "Phone Number", p_city: "City", p_addr: "Full Address", p_notes: "Additional Notes (Optional)",
     disc_label: "{d}% OFF", ad1: "🎉 Special Discount on Selected Items", ad2: "🇵🇸 Palestine's Blessings in Turkey", ad3: "🚚 Fast Shipping Nationwide",
     copied_toast: "IBAN copied!", err_order: "Something went wrong. Please try again."
   }
 };
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function getProductTitle(p) {
+  return typeof p.title === 'object' ? (p.title[lang] || p.title.ar || p.title.tr || p.title.en || '') : (p.name || p.title || '');
+}
+
+function getProductDesc(p) {
+  const raw = p.description ?? p.desc ?? p.details ?? '';
+  if (typeof raw === 'object' && raw !== null) {
+    return (raw[lang] || raw.ar || raw.tr || raw.en || '').trim();
+  }
+  return String(raw || '').trim();
+}
 
 function showToast(msg, isError = false) {
   const toast = document.createElement('div');
@@ -1161,7 +1249,6 @@ function showToast(msg, isError = false) {
   setTimeout(() => toast.remove(), 2200);
 }
 
-/* --- التحكم بقائمة اللغة المنسدلة --- */
 function toggleLangMenu(e) {
   e.stopPropagation();
   closeMobileMenu();
@@ -1273,19 +1360,24 @@ function renderProducts() {
     const base = parseFloat(p.price) || 0;
     const disc = parseFloat(p.discount) || 0;
     const final = disc > 0 ? base * (1 - disc / 100) : base;
-    const title = typeof p.title === 'object' ? (p.title[lang] || p.title.tr || p.title.ar || '') : (p.name || '');
+    const title = getProductTitle(p);
+    const desc = getProductDesc(p);
     const isStock = p.inStock !== false;
     const discText = disc > 0 ? t.disc_label.replace('{d}', disc) : '';
 
     return `
     <div class="product-card">
-      <div class="p-img">
-        <img src="${p.image || 'https://via.placeholder.com/300'}" alt="${title}" loading="lazy" onerror="this.src='https://via.placeholder.com/300'">
+      <div class="p-img" onclick="openProductModal('${p.id}')">
+        <img src="${p.image || 'https://via.placeholder.com/300'}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='https://via.placeholder.com/300'">
         ${disc > 0 ? `<div class="p-discount">${discText}</div>` : ''}
         ${!isStock ? `<div class="p-stock">${t.out_stock}</div>` : ''}
       </div>
       <div class="p-info">
-        <div class="p-title">${title}</div>
+        <div class="p-title" onclick="openProductModal('${p.id}')">${escapeHtml(title)}</div>
+        ${desc ? `
+          <div class="p-desc" onclick="openProductModal('${p.id}')">${escapeHtml(desc)}</div>
+          <button type="button" class="p-more-link" onclick="openProductModal('${p.id}')">${t.read_more}</button>
+        ` : ''}
         <div class="p-price">₺ ${final.toFixed(2)} ${disc > 0 ? `<del>₺ ${base.toFixed(2)}</del>` : ''}</div>
         ${isStock
           ? `<button class="p-btn" onclick="addToCart('${p.id}')">${t.add_cart}</button>`
@@ -1294,6 +1386,44 @@ function renderProducts() {
       </div>
     </div>`;
   }).join('');
+}
+
+/* --- نافذة عرض تفاصيل المنتج والوصف بالكامل --- */
+function openProductModal(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const t = trans[lang];
+  const base = parseFloat(p.price) || 0;
+  const disc = parseFloat(p.discount) || 0;
+  const final = disc > 0 ? base * (1 - disc / 100) : base;
+  const title = getProductTitle(p);
+  const desc = getProductDesc(p);
+  const isStock = p.inStock !== false;
+
+  const imgEl = document.getElementById('pmImg');
+  imgEl.src = p.image || 'https://via.placeholder.com/300';
+  imgEl.alt = title;
+
+  document.getElementById('pmTitle').textContent = title;
+  document.getElementById('pmPrice').innerHTML = `₺ ${final.toFixed(2)} ${disc > 0 ? `<del>₺ ${base.toFixed(2)}</del>` : ''}`;
+
+  const descEl = document.getElementById('pmDesc');
+  if (desc) {
+    descEl.textContent = desc;
+    descEl.style.display = 'block';
+  } else {
+    descEl.style.display = 'none';
+  }
+
+  document.getElementById('pmAction').innerHTML = isStock
+    ? `<button class="btn-checkout" onclick="addToCart('${p.id}'); closeProductModal();">${t.add_cart}</button>`
+    : `<button class="p-btn remind" style="padding:12px;" onclick="closeProductModal(); remindMe('${p.id}');">${t.remind}</button>`;
+
+  document.getElementById('productModal').classList.add('on');
+}
+
+function closeProductModal() {
+  document.getElementById('productModal').classList.remove('on');
 }
 
 function saveCart() {
@@ -1340,12 +1470,12 @@ function renderCart() {
 
   container.innerHTML = cart.map((item, idx) => {
     total += (item.finalPrice * item.qty);
-    const title = typeof item.title === 'object' ? (item.title[lang] || item.title.tr || item.title.ar || '') : item.title;
+    const title = typeof item.title === 'object' ? (item.title[lang] || item.title.ar || item.title.tr || '') : item.title;
     return `
     <div class="cart-item">
-      <img src="${item.img || 'https://via.placeholder.com/70'}" alt="${title}">
+      <img src="${item.img || 'https://via.placeholder.com/70'}" alt="${escapeHtml(title)}">
       <div style="flex:1;">
-        <div style="font-weight:800; font-size:14px;">${title}</div>
+        <div style="font-weight:800; font-size:14px;">${escapeHtml(title)}</div>
         <div style="color:var(--gold-dark); font-weight:900; margin-top:4px;">₺ ${(item.finalPrice * item.qty).toFixed(2)}</div>
         <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
           <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
@@ -1390,7 +1520,7 @@ function closeCheckout() {
 async function remindMe(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
-  const title = typeof p.title === 'object' ? (p.title[lang] || p.title.tr || p.title.ar || '') : (p.name || '');
+  const title = getProductTitle(p);
   const contact = prompt(lang === 'ar' ? "أدخل بريدك الإلكتروني أو رقم هاتفك:" : (lang === 'tr' ? "E-posta veya telefon girin:" : "Enter your email or phone:"));
   if (!contact || !contact.trim()) return;
   try {
